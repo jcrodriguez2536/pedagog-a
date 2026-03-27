@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Atleta Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           🎨 VARIABLES Y PALETA DEPORTIVA PREMIUM
+        ========================================== */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-light: #1e293b;
+            --primary: #FF512F; /* Naranja energético */
+            --secondary: #F09819; /* Amarillo/Naranja cálido */
+            --success: #10b981; /* Verde esmeralda */
+            --danger: #ef4444; /* Rojo vibrante */
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Fondo animado dinámico */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ==========================================
+           📱 TARJETA PRINCIPAL (GLASSMORPHISM)
+        ========================================== */
+        .app-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ==========================================
+           🏆 CABECERA Y PROGRESO
+        ========================================== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+            padding-bottom: 20px;
+        }
+
+        .title-container h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 2rem;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .title-container p {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Barra de progreso atlética */
+        .progress-track {
+            background: rgba(0, 0, 0, 0.3);
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================
+           ❓ PREGUNTAS Y BOTONES 3D
+        ========================================== */
+        .question-box {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Botones estilo Neumorfismo/3D */
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            color: var(--text-main);
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .option-btn::before {
+            content: attr(data-letter);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(255, 81, 47, 0.3);
+        }
+
+        /* Hover: el botón se levanta */
+        .option-btn:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Active: el botón se hunde */
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Estados de respuesta */
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.1) !important;
+            border-color: var(--success) !important;
+            transform: translateY(0);
+        }
+        .option-btn.correct::before { background: var(--success); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4); }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.1) !important;
+            border-color: var(--danger) !important;
+            animation: shake 0.4s ease-in-out;
+        }
+        .option-btn.wrong::before { background: var(--danger); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* ==========================================
+           📢 RETROALIMENTACIÓN
+        ========================================== */
+        .feedback-container {
+            margin-top: 30px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feedback-text.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: none; /* Oculto por defecto */
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(255,255,255,0.2);
+        }
+
+        /* Pantalla Final */
+        .results-screen {
+            text-align: center;
+            display: none;
+            animation: slideIn 0.8s ease;
+        }
+        
+        .results-screen h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: var(--success);
+        }
+
+        /* Responsividad */
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-box { font-size: 1.4rem; }
+            .app-container { padding: 25px; }
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="quiz-screen">
+            <div class="header">
+                <div class="title-container">
+                    <h1>Módulo Deportivo</h1>
+                    <p>Acondicionamiento y Prevención</p>
+                </div>
+                <div class="score-badge">
+                    🔥 <span id="score">0</span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+
+            <div class="question-box" id="question-text">
+                Cargando el entrenamiento...
+            </div>
+
+            <div class="options-grid" id="options-container">
+                </div>
+
+            <div class="feedback-container">
+                <div class="feedback-text" id="feedback-message"></div>
+                <button class="next-btn" id="next-btn" onclick="loadNextQuestion()">Continuar Entrenamiento ➔</button>
+            </div>
+        </div>
+
+        <div class="results-screen" id="results-screen">
+            <h2>¡RUTINA COMPLETADA! 🏆</h2>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">Has demostrado un excelente dominio técnico.</p>
+            <div style="font-size: 5rem; font-family: 'Montserrat'; font-weight: 900; background: linear-gradient(to right, #FF512F, #F09819); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1;">
+                <span id="final-score">0</span>
+            </div>
+            <p style="font-weight: bold; margin-bottom: 40px; letter-spacing: 2px;">PUNTOS DE RENDIMIENTO</p>
+            <button class="next-btn" style="display: inline-block; background: linear-gradient(to right, #FF512F, #F09819); color: white;" onclick="location.reload()">Reiniciar Circuito</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "¿Cuál es la función principal del calentamiento antes de la actividad física?",
+                options: ["Llegar al agotamiento muscular", "Preparar articulaciones y prevenir lesiones", "Aumentar la hipertrofia al instante", "Reducir la oxigenación en la sangre"],
+                ans: 1
+            },
+            {
+                q: "Un compañero sufre una contractura severa durante el partido. ¿Cuál es el protocolo?",
+                options: ["Obligarlo a estirar fuertemente", "Aplicar calor de inmediato", "Detener la actividad, evaluar e inmovilizar", "Darle bebida isotónica y que siga"],
+                ans: 2
+            },
+            {
+                q: "En el entrenamiento, ¿por qué es vital el principio de 'carga progresiva'?",
+                options: ["Para empezar siempre con el peso máximo", "Para adaptar el cuerpo gradualmente sin sobreentrenarlo", "Para evitar descansar entre series", "Para que los músculos duelan todos los días"],
+                ans: 1
+            },
+            {
+                q: "El trabajo colaborativo en rutinas de fuerza sirve principalmente para:",
+                options: ["Competir visualmente con el compañero", "Corregir técnica, dar soporte y motivación", "Hablar durante los descansos", "Hacer que el tiempo pase más rápido"],
+                ans: 1
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        const ptsPerQ = 250;
+
+        const questionEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressFill = document.getElementById('progress-bar');
+        const scoreEl = document.getElementById('score');
+        const feedbackMsg = document.getElementById('feedback-message');
+        const nextBtn = document.getElementById('next-btn');
+
+        function loadQuestion() {
+            // Resetear UI
+            optionsContainer.innerHTML = '';
+            feedbackMsg.classList.remove('show');
+            nextBtn.style.display = 'none';
+
+            // Actualizar Progreso
+            const progress = (currentQ / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+
+            // Mostrar Pregunta
+            const qData = questions[currentQ];
+            questionEl.textContent = qData.q;
+            
+            // Re-animar pregunta
+            questionEl.style.animation = 'none';
+            void questionEl.offsetWidth;
+            questionEl.style.animation = 'slideIn 0.5s ease-out';
+
+            // Crear botones
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.setAttribute('data-letter', String.fromCharCode(65 + idx));
+                btn.onclick = () => handleAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, btnElement) {
+            const correctIndex = questions[currentQ].ans;
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            // Bloquear clics múltiples
+            allBtns.forEach(b => {
+                b.style.pointerEvents = 'none';
+                if (b !== btnElement) b.style.opacity = '0.5'; // Atenuar los no seleccionados
+            });
+
+            if (selectedIndex === correctIndex) {
+                // Éxito
+                btnElement.classList.add('correct');
+                score += ptsPerQ;
+                scoreEl.textContent = score;
+                feedbackMsg.textContent = "¡Excelente técnica! Respuesta correcta. 🟢";
+                feedbackMsg.style.color = "var(--success)";
+            } else {
+                // Error
+                btnElement.classList.add('wrong');
+                allBtns[correctIndex].classList.add('correct'); // Mostrar la correcta
+                allBtns[correctIndex].style.opacity = '1';
+                feedbackMsg.textContent = "Cuidado con la técnica. Revisa los conceptos. 🔴";
+                feedbackMsg.style.color = "var(--danger)";
+            }
+
+            feedbackMsg.classList.add('show');
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function loadNextQuestion() {
+            currentQ++;
+            if (currentQ >= questions.length) {
+                document.getElementById('quiz-screen').style.display = 'none';
+                document.getElementById('results-screen').style.display = 'block';
+                document.getElementById('final-score').textContent = score;
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // Inicializar
+        setTimeout(loadQuestion, 500); // Pequeño delay para que la barra anime al entrar
+    </script>
+</body>
+</html>

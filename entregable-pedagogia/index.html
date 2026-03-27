@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Entrenamiento Adaptativo</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --accent-color: #00ff88;
+            --card-bg: #1e1e1e;
+            --danger: #ff4444;
+            --success: #00cc66;
+            --primary-sport: #FF512F; /* Naranja deportivo para botones de acción */
+        }
+
+        body {
+            font-family: 'Segoe UI', Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            font-size: 120%; /* Tamaño base grande para baja visión */
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            color: var(--accent-color);
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border-left: 5px solid var(--accent-color);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-3px); }
+
+        /* Botón de Audio */
+        .btn-audio {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-audio:hover { transform: scale(1.05); box-shadow: 0 0 10px rgba(0,255,136,0.5); }
+
+        ul { list-style-type: square; font-size: 1.1rem; }
+        li { margin-bottom: 15px; }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border: none;
+        }
+
+        .mermaid {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* =========================================
+           ESTILOS DEL DESPLEGABLE Y MINI-JUEGO
+        ========================================= */
+        details {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        details[open] {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(0,255,136,0.2);
+        }
+
+        summary {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 5px;
+        }
+        
+        /* Flecha personalizada */
+        summary::before {
+            content: '▶';
+            font-size: 1rem;
+            transition: transform 0.3s;
+            color: var(--text-muted);
+        }
+        details[open] summary::before {
+            transform: rotate(90deg);
+            color: var(--accent-color);
+        }
+
+        .minigame-box {
+            margin-top: 20px;
+            padding: 25px;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px dashed #555;
+        }
+
+        .mg-statement {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+        }
+
+        .mg-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mg {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-mito { background-color: var(--danger); box-shadow: 0 4px 0 #b30000; }
+        .btn-realidad { background-color: var(--success); color: black; box-shadow: 0 4px 0 #008040; }
+        
+        .btn-mg:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-mg:active { transform: translateY(2px); box-shadow: 0 1px 0 #b30000; } /* Efecto de hundido */
+        .btn-realidad:active { box-shadow: 0 1px 0 #008040; }
+
+        .mg-feedback {
+            margin-top: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 40px;
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Módulo: Acondicionamiento Inteligente</h1>
+        <p style="color: #aaa; margin-bottom: 30px;">Aprende a tu propio ritmo. Elige el formato que mejor se adapte a ti.</p>
+
+        <div class="card">
+            <h2>1. Conceptos Clave (Audio y Texto)</h2>
+            <p style="color: #aaa;">Ideal para aprender leyendo o escuchando.</p>
+            <button class="btn-audio" onclick="leerTexto()"><span>🔊</span> Escuchar este texto</button>
+            <div id="texto-estudio">
+                <p><strong>El calentamiento es la fase más importante del entrenamiento.</strong> No es opcional, es una necesidad mecánica de tu cuerpo. Sus objetivos principales son:</p>
+                <ul>
+                    <li><strong>Elevar la temperatura:</strong> Los músculos calientes son más elásticos y potentes.</li>
+                    <li><strong>Lubricar articulaciones:</strong> Evita el desgaste y dolores agudos al moverte.</li>
+                    <li><strong>Activar la mente:</strong> Prepara tu sistema nervioso para reaccionar más rápido.</li>
+                </ul>
+                <p><em>Recuerda:</em> El trabajo en equipo te ayuda a mantener la disciplina. Un buen calentamiento previene lesiones y mejora tu rendimiento final.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>2. Esquema Visual del Entrenamiento</h2>
+            <p style="color: #aaa;">Un flujo lógico para entender la estructura de una sesión segura.</p>
+            <div class="mermaid">
+                graph TD
+                A[Inicio del Entrenamiento] --> B(Fase 1: Movilidad Articular)
+                B --> C(Fase 2: Calentamiento Dinámico)
+                C --> D{¿Cuerpo sudando y activo?}
+                D -- Sí --> E[Fase 3: Entrenamiento Principal]
+                D -- No --> C
+                E --> F(Fase 4: Enfriamiento y Estiramiento)
+                style A fill:#00ff88,stroke:#000,stroke-width:2px,color:#000
+                style E fill:#FF512F,stroke:#000,stroke-width:2px,color:#fff
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Material Audiovisual (Video Rutina)</h2>
+            <p style="color: #aaa;">Sigue esta rutina guiada de 10 minutos para activar todo tu cuerpo.</p>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/XY_lY0NRpGQ" title="Rutina de Calentamiento 10 Minutos" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>4. Práctica Interactiva (Kinestésicos)</h2>
+            <p style="color: #aaa;">Aprende haciendo. Interactúa con este componente sin salir de la página.</p>
+
+<div style="text-align: center; margin-bottom: 30px;">
+    <a href="https://www.mureka.ai/pt/song-detail/M5X33toJHcHghh9iRxcv9H?is_from_share=1" target="_blank" style="text-decoration: none;">
+        <button style="background: linear-gradient(to right, #FF512F, #F09819); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 81, 47, 0.4); transition: transform 0.2s;">
+            🎧 Escuchar Jingle de Bienvenida
+        </button>
+    </a>
+</div>
+            
+            <details>
+                <summary>🕹️ Haz clic aquí para desplegar el Mini-Juego: Mito vs. Realidad</summary>
+                
+                <div class="minigame-box">
+                    <div class="mg-statement" id="mg-statement">Cargando desafío...</div>
+                    <div class="mg-buttons">
+                        <button class="btn-mg btn-mito" onclick="verificarRespuesta(false)">🔴 Es un Mito</button>
+                        <button class="btn-mg btn-realidad" onclick="verificarRespuesta(true)">🟢 Es Realidad</button>
+                    </div>
+                    <div class="mg-feedback" id="mg-feedback"></div>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar los diagramas Mermaid
+        mermaid.initialize({ startOnLoad: true });
+
+        // Accesibilidad: Texto a Voz (Web Speech API)
+        function leerTexto() {
+            const texto = document.getElementById("texto-estudio").innerText;
+            const mensaje = new SpeechSynthesisUtterance();
+            mensaje.text = texto;
+            mensaje.lang = 'es-ES'; // Idioma español
+            mensaje.rate = 0.9; // Velocidad ligeramente lenta para inclusión
+            
+            // Detener si ya está hablando para no superponer
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(mensaje);
+        }
+
+        // ==========================================
+        // LÓGICA DEL MINI-JUEGO INTEGRADO
+        // ==========================================
+        const datosJuego = [
+            { texto: "Sudar mucho significa que estás quemando más grasa.", esVerdad: false, explicacion: "El sudor es solo agua y sales para regular la temperatura corporal." },
+            { texto: "El estiramiento dinámico (en movimiento) es mejor antes de entrenar que el estático.", esVerdad: true, explicacion: "¡Correcto! Prepara el músculo y la articulación para la acción real." },
+            { texto: "Sentir dolor agudo en las articulaciones es normal si entrenas duro.", esVerdad: false, explicacion: "El dolor agudo es señal de alarma. Debes parar y revisar tu técnica." },
+            { texto: "Pedirle a un compañero que revise tu postura previene lesiones.", esVerdad: true, explicacion: "¡Exacto! El trabajo colaborativo y la ayuda mutua son vitales en el deporte." }
+        ];
+
+        let preguntaActual = 0;
+        const statementEl = document.getElementById('mg-statement');
+        const feedbackEl = document.getElementById('mg-feedback');
+        const buttonsEl = document.querySelector('.mg-buttons');
+
+        function cargarPregunta() {
+            // Limpiar feedback anterior
+            feedbackEl.textContent = "";
+            feedbackEl.style.background = "none";
+            
+            if(preguntaActual >= datosJuego.length) {
+                statementEl.innerHTML = "🎉 ¡Misión Completada! 🎉<br><span style='font-size:1.1rem; color:#aaa; font-weight:normal;'>Has dominado los conceptos básicos.</span>";
+                buttonsEl.style.display = 'none';
+                feedbackEl.innerHTML = "<button onclick='reiniciarJuego()' style='padding:12px 25px; border-radius:50px; background:#00ff88; border:none; cursor:pointer; font-weight:bold; font-size:1.1rem; color:black;'>Reiniciar Circuito</button>";
+                return;
+            }
+            // Efecto de parpadeo suave al cambiar de pregunta para déficit de atención
+            statementEl.style.opacity = 0;
+            setTimeout(() => {
+                statementEl.textContent = `"${datosJuego[preguntaActual].texto}"`;
+                statementEl.style.opacity = 1;
+            }, 200);
+        }
+
+        function verificarRespuesta(eleccionUsuario) {
+            const dato = datosJuego[preguntaActual];
+            
+            // Bloquear botones temporalmente
+            const btns = document.querySelectorAll('.btn-mg');
+            btns.forEach(b => b.disabled = true);
+
+            if(eleccionUsuario === dato.esVerdad) {
+                feedbackEl.style.color = "white";
+                feedbackEl.style.background = "rgba(0, 204, 102, 0.2)"; // Fondo verde suave
+                feedbackEl.innerHTML = "✅ ¡Acertaste! " + dato.explicacion;
+            } else {
+                feedbackEl.style.color = "white";
+                feedbackEl.style.background = "rgba(255, 68, 68, 0.2)"; // Fondo rojo suave
+                feedbackEl.innerHTML = "❌ Te equivocaste. " + dato.explicacion;
+            }
+
+            preguntaActual++;
+            // Esperar 3.5 segundos para que lean la explicación y pasar a la siguiente
+            setTimeout(() => {
+                cargarPregunta();
+                btns.forEach(b => b.disabled = false); // Desbloquear
+            }, 3500);
+        }
+
+        function reiniciarJuego() {
+            preguntaActual = 0;
+            buttonsEl.style.display = 'flex';
+            cargarPregunta();
+        }
+
+        // Iniciar el juego
+        cargarPregunta();
+    </script>
+</body>
+</html>

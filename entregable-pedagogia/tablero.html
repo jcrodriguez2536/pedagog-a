@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Entrenamiento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080a10;
+            --primary: #FF512F;
+            --secondary: #F09819;
+            --accent: #00f2ff;
+            --glass-bg: rgba(30, 41, 59, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at top right, #1a1e36, #080a10);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .agenda-container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header-title {
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        /* LÍNEA DE TIEMPO */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* Línea central brillante */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.5);
+        }
+
+        .timeline-item {
+            position: relative;
+            width: 50%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s forwards ease-out;
+        }
+
+        /* Retrasar la animación de cada tarjeta para efecto cascada */
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.5s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.7s; }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            text-align: left;
+        }
+
+        /* Punto en la línea central */
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-dark);
+            border: 4px solid var(--accent);
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+        }
+
+        /* TARJETA DE CRONOGRAMA */
+        .timeline-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efecto de borde al pasar el mouse */
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+            pointer-events: none;
+        }
+
+        .timeline-content:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 40px rgba(255, 81, 47, 0.2);
+        }
+
+        .timeline-content:hover::before {
+            border-color: var(--primary);
+        }
+
+        .time {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: inline-block;
+            background: rgba(0, 242, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 50px;
+        }
+
+        .title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .description {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsividad para móviles */
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 100%; padding-left: 60px; padding-right: 10px; text-align: left !important; left: 0 !important; }
+            .timeline-item::after { left: 10px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="agenda-container">
+        <h1 class="header-title">Plan de Entrenamiento</h1>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <span class="time">08:00 AM</span>
+                    <h3 class="title">🎧 Activación y Bienvenida</h3>
+                    <p class="description">Rompehielo musical con "La Ciencia del Sudor" (Jingle de Rap). Contextualización del Resultado de Aprendizaje.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <span class="time">08:30 AM</span>
+                    <h3 class="title">📖 Análisis de Caso Práctico</h3>
+                    <p class="description">Lectura y visualización del Storybook "Más Allá del Talento". Identificación de errores comunes en deportistas.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <span class="time">09:30 AM</span>
+                    <h3 class="title">🕹️ Circuito Interactivo</h3>
+                    <p class="description">Gamificación del aprendizaje. Aplicación web interactiva "Desafío Atleta Premium" (Evaluación formativa).</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <span class="time">10:30 AM</span>
+                    <h3 class="title">🧠 Técnica y Enfriamiento</h3>
+                    <p class="description">Revisión de material multiformato adaptativo (Visual, Auditivo, Kinestésico). Espacio para preguntas y retroalimentación.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
